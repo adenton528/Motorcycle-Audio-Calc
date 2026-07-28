@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ohm's Law + Gain Helper</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- iPhone PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ohms Calc">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #111;
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 420px;
+      margin: auto;
+    }
+    h2 {
+      margin-top: 25px;
+    }
+    input, select {
+      width: 100%;
+      padding: 14px;
+      margin: 8px 0;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      text-align: center;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      background: #0a84ff;
+      color: white;
+      margin-top: 10px;
+    }
+    .result {
+      margin-top: 15px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .section {
+      border-top: 1px solid #333;
+      padding-top: 15px;
+      margin-top: 20px;
+    }
+    a {
+      color: #0a84ff;
+      display: block;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>Ohm's Law</h2>
+  <input type="number" id="volts" placeholder="Volts (V)">
+  <input type="number" id="watts" placeholder="Watts (W)">
+  <input type="number" id="ohms" placeholder="Ohms (Ω)">
+  <button onclick="calculateOhms()">Calculate</button>
+  <div class="result" id="ohmsResult"></div>
+  <div class="section">
+    <h2>Gain Setting Helper</h2>
+    <input type="number" id="gainWatts" placeholder="Amp RMS Watts (per channel)">
+    <input type="number" id="gainOhms" placeholder="Speaker Load (Ohms)">
+<select id="ampClass">
+  <option value="0.85">Class D (~85%)</option>
+  <option value="0.65">Class AB (~65%)</option>
+  <option value="1.0">Ideal (100%)</option>
+</select>
+<button onclick="calculateGain()">Target Voltage</button>
+<div class="result" id="gainResult"></div>
+<div class="result">
+  <b>Test Tones:</b>
+  <a href="https://www.audiocheck.net/testtones_sinewavegenerator.php" target="_blank">
+    AudioCheck Tone Generator
+  </a>
+  <a href="https://www.youtube.com/results?search_query=40hz+test+tone+0db" target="_blank">
+    40Hz Sub Tone (YouTube)
+  </a>
+  <a href="https://www.youtube.com/results?search_query=1khz+test+tone+0db" target="_blank">
+    1kHz Tone (Mids/Highs)
+  </a>
+</div>
+  </div>
+</div>
+<script>
+function calculateOhms() {
+  let V = parseFloat(document.getElementById('volts').value);
+  let W = parseFloat(document.getElementById('watts').value);
+  let R = parseFloat(document.getElementById('ohms').value);
+  let filled = [V, W, R].filter(x => !isNaN(x)).length;
+  if (filled < 2) {
+    document.getElementById('ohmsResult').innerHTML = "Enter any 2 values";
+    return;
+  }
+  if (isNaN(V)) {
+    V = Math.sqrt(W * R);
+  } else if (isNaN(W)) {
+    W = (V * V) / R;
+  } else if (isNaN(R)) {
+    R = (V * V) / W;
+  }
+  document.getElementById('ohmsResult').innerHTML =
+    "Volts: " + V.toFixed(2) + " V<br>" +
+    "Watts: " + W.toFixed(2) + " W<br>" +
+    "Ohms: " + R.toFixed(2) + " Ω";
+}
+function calculateGain() {
+  let watts = parseFloat(document.getElementById('gainWatts').value);
+  let ohms = parseFloat(document.getElementById('gainOhms').value);
+  let efficiency = parseFloat(document.getElementById('ampClass').value);
+  if (isNaN(watts) || isNaN(ohms)) {
+    document.getElementById('gainResult').innerHTML = "Enter both values";
+    return;
+  }
+  // Adjust power for efficiency loss
+  let adjustedWatts = watts * efficiency;
+  let targetVoltage = Math.sqrt(adjustedWatts * ohms);
+  document.getElementById('gainResult').innerHTML =
+    "Ideal Voltage: " + Math.sqrt(watts * ohms).toFixed(2) + " V<br>" +
+    "Adjusted Voltage: <b>" + targetVoltage.toFixed(2) + " V</b><br><br>" +
+    "Use adjusted value for safer real-world gain setting.";
+}
+</script>
+</body>
+</html>
